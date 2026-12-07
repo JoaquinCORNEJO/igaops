@@ -14,6 +14,8 @@ logger = logging.getLogger(__name__)
 
 
 class SpTimeFD(SpTmFDTemplate):
+    "Class of space-time fast-diagonalization using arrow-like structure"
+
     def __init__(self, space_fd: SpaceFD):
         super().__init__(space_fd)
         self._eigenvec_time: np.ndarray = np.array([])
@@ -23,20 +25,24 @@ class SpTimeFD(SpTmFDTemplate):
 
     @property
     def eigenvec_time(self):
+        "Eigenvectors in time"
         return self._eigenvec_time
 
     @property
     def eigenblocks_time(self):
+        "Eigenblocks in time"
         return self._eigenblocks_time
 
     @property
     def blocks_time(self):
+        "Blocks in time"
         if self._blocks_time is None:
             self._blocks_time = self._compute_blocks(is_transpose=False)
         return self._blocks_time
 
     @property
     def blocks_time_transpose(self):
+        "Blocks in time (for its transpose)"
         if self._blocks_time_T is None:
             self._blocks_time_T = self._compute_blocks(is_transpose=True)
         return self._blocks_time_T
@@ -97,8 +103,7 @@ class SpTimeFD(SpTmFDTemplate):
         return H_list, bfac_list, schur_list
 
     def add_scalar_time_correctors(
-        self,
-        advection_corrector: Optional[List[float]] = None,
+        self, advection_corrector: Optional[List[float]] = None
     ):
 
         def is_verified(entry):

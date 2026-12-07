@@ -39,6 +39,7 @@ class SpaceFD(Template):
 
     @property
     def sp_nnz(self):
+        "Nonzeros in spatial directions"
         return np.prod(
             [
                 val
@@ -61,22 +62,27 @@ class SpaceFD(Template):
 
     @property
     def space_dirs(self):
+        "Spatial directions"
         return self._space_dirs
 
     @property
     def space_free_nodes(self):
+        "Free nodes in space"
         return self._space_free_nodes
 
     @property
     def space_table_dirichlet(self):
+        "Dirichlet table in space"
         return self._space_table_dirichlet
 
     @property
     def space_scalar_coefs(self):
+        "Scalar coeficients in space for mass and stiffness"
         return self._space_scalar_coefs
 
     @property
     def space_eigenvalues(self):
+        "Spatial eigenvalues (after combining)"
         if self._space_eigenvalues is not None:
             return self._space_eigenvalues
         space_eigenvalues = self.update_space_eigenvalues(
@@ -87,18 +93,22 @@ class SpaceFD(Template):
 
     @property
     def eigenvec_by_dir_space(self):
+        "Eigenvectors in space in all directions"
         return self._eigenvec_by_dir_space
 
     @property
     def eigenval_by_dir_space(self):
+        "Eigenvalues in space in all directions"
         return self._eigenval_by_dir_space
 
     @property
     def mass_space_corrector(self):
+        "Corrector of mass"
         return self._mass_space_corrector
 
     @property
     def stiff_space_corrector(self):
+        "Corrector of stiffness"
         return self._stiff_space_corrector
 
     def _propagate_nodes_in_space(self):
@@ -127,14 +137,16 @@ class SpaceFD(Template):
         space_table_dirichlet: np.ndarray,
     ):
         """
-        Compute the eigendecomposition of the pencils (stiffness, mass) for each direction in space and for each DoFs per node.
+        Compute the eigendecomposition of the pencils (stiffness, mass) for each
+        direction in space and for each DoFs per node.
 
         Parameters
         ----------
         space_quadrule_list : List[QuadratureRule]
             List of quadrature rules for each spatial direction.
         space_table_dirichlet : ndarray
-            A boolean array indicating the Dirichlet boundary conditions for each DoFs per node and direction.
+            A boolean array indicating the Dirichlet boundary conditions for each
+            DoFs per node and direction.
         """
         quadrule_list = self.rewrite_quadrature(space_quadrule_list)
         mass_list: List[np.ndarray] = [
@@ -198,19 +210,23 @@ class SpaceFD(Template):
         """
         Update the spatial eigenvalues of the pencils (stiffness, mass) for each direction.
 
-        Let say that the matrix is a linear combination of the mass and stiffness matrices (in the physical space):
+        Let say that the matrix is a linear combination of the mass and stiffness matrices
+        (in the physical space):
             A = scalar_coefs[0] * M + scalar_coefs[1] * K.
 
-        Then the preconditioner is built following the same linear combination but with the eigenvalues:
+        Then the preconditioner is built following the same linear combination
+        but with the eigenvalues:
             P = scalar_coefs[0] * I + scalar_coefs[1] * Lambda.
 
-        Here Lambda is the combination of the eigenvalues of the pencils (stiffness, mass) for each direction in space.
+        Here Lambda is the combination of the eigenvalues of the pencils
+        (stiffness, mass) for each direction in space.
 
         Parameters
         ----------
         scalar_coefs : Sequence[float]
-            Coefficients for the linear combination of mass and stiffness in the physical space.
-            The first entry corresponds to the mass and the second entry corresponds to the stiffness.
+            Coefficients for the linear combination of mass and stiffness
+            in the physical space. The first entry corresponds to the mass
+            and the second entry corresponds to the stiffness.
         """
         space_eigenvalues = []
 
@@ -243,9 +259,11 @@ class SpaceFD(Template):
         """
         Add scalar correctors that takes into account the geometry and material properties.
 
-        It is important to remember that the (vanilla) preconditioner does not consider any information
-        about geometry or material properties, then in order to improve the performance of the preconditioner,
-        we can add some scalar correctors to the eigenvalues of the pencils (stiffness, mass) for each direction in space.
+        It is important to remember that the (vanilla) preconditioner does
+        not consider any information about geometry or material properties,
+        then in order to improve the performance of the preconditioner, we can add
+        some scalar correctors to the eigenvalues of the pencils (stiffness, mass)
+        for each direction in space.
 
         Parameters
         ----------
@@ -253,7 +271,8 @@ class SpaceFD(Template):
             List of scalar correctors for the mass matrix.
         stiffness_corrector : List[ndarray]
             List of scalar correctors for the stiffness matrix.
-            Each entry should be an array of shape (nbdirs,) corresponding to the number of spatial directions.
+            Each entry should be an array of shape (nbdirs,) corresponding
+            to the number of spatial directions.
 
         Notes
         -----

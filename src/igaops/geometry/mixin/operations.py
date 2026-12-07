@@ -5,6 +5,11 @@ from igaops.common import Constants
 
 
 class Operations:
+    """
+    Class of static operations to manage knot-vectors and to evaluate
+    some matrix operations (inverse and determinant).
+    """
+
     @staticmethod
     def make_open_knotvector(
         degree: int, nbel: int, multiplicity: int = 1

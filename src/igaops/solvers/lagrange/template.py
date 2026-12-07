@@ -46,14 +46,17 @@ class Template(ABC):
 
     @property
     def config(self) -> SolverArgs:
+        "Configuration"
         return self._config
 
     @property
     def verbose(self) -> bool:
+        "Verbose"
         return self._verbose
 
     @property
     def linear_solver(self) -> LinearSolver:
+        "Linear solver"
         if not isinstance(self._linear_solver, LinearSolver):
             linear_solver = LinearSolver(
                 tolerance=self.config.tolerance,
@@ -66,18 +69,22 @@ class Template(ABC):
 
     @property
     def constraint_matrix(self) -> Any:
+        "Constraint matrix"
         return self._constraint_matrix
 
     @property
     def dual_matrix(self) -> Any:
+        "Dual matrix"
         return self._dual_matrix
 
     @property
     def constraint_vector(self) -> np.ndarray:
+        "Constraint vector"
         return self._constraint_vector
 
     @property
     def lagrange_penalty(self) -> float:
+        "Lagrange penalty"
         if self._lagrange_penalty is None:
             if self._keep_warning:
                 logger.warning(
@@ -149,7 +156,8 @@ class Template(ABC):
         old_penalty = float(np.abs(self.lagrange_penalty))
         self._keep_warning = True
 
-        # To avoid unnecessary update, we only update if the penalty differs significantly from the current one
+        # NOTE: To avoid unnecessary update, we only update
+        # if the penalty differs significantly from the current one
         rel_diff = abs(old_penalty - new_penalty) / (old_penalty + Constants.TINY)
 
         # Update if it is not defined or the relative difference is greater than 5%
@@ -163,6 +171,7 @@ class Template(ABC):
     @property
     @abstractmethod
     def is_penalty_necessary(self) -> bool:
+        "True if method uses a penalty factor (e.g. augemented Lagrangian)"
         raise NotImplementedError("To implement in children")
 
     @abstractmethod

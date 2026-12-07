@@ -25,4 +25,7 @@ class UpdateManager:
         self.reset_newton()
 
     def get_status(self):
+        """
+        Get current status of UpdateManager.
+        """
         return f"UpdateManager, time-step: {self.step_count}, iteration: {self.newton_iter}"

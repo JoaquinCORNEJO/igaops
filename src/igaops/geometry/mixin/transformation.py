@@ -10,6 +10,10 @@ logger = logging.getLogger(__name__)
 
 
 class TransformationMixin(SingleSpline):
+    """
+    Class for transforming a spline: scale, translate, reflect, etc.
+    """
+
     def scale(self, factor: float):
         """
         Zoom in or zoom out.
@@ -70,8 +74,8 @@ class TransformationMixin(SingleSpline):
         point: Optional[np.ndarray] = None,
     ):
         """
-        Rotate the control points around a given axis ('x', 'y', or 'z') by a given angle (in radians),
-        around a given point (default is the origin).
+        Rotate the control points around a given axis ('x', 'y', or 'z')
+        by a given angle (in radians), around a given point (default is the origin).
 
         Parameters
         ----------

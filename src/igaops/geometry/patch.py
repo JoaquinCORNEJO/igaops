@@ -83,9 +83,10 @@ class SinglePatch(ProjectionMixin, TransformationMixin):
 
         Notes
         -----
-        By default Geomdl object always have 3 coordinates (X, Y, Z) but it is not necessarily
-        parametrized by 3 variables (e.g. a general curve). So, in general, the jacobian and its inverse
-        are rectangular matrices. With ``to_force_trim`` activated, we assume that the object
+        By default Geomdl object always have 3 coordinates (X, Y, Z)
+        but it is not necessarily parametrized by 3 variables (e.g. a general curve).
+        So, in general, the jacobian and its inverse are rectangular matrices.
+        With ``to_force_trim`` activated, we assume that the object
         has ``ndim`` coordinates for ``ndim`` parameters.
         """
         spline = self.evaluate_spline()
@@ -116,9 +117,10 @@ class EvaluatedPatch(ProjectionMixin, EvaluatedSpline):
 
         Notes
         -----
-        By default Geomdl object always have 3 coordinates (X, Y, Z) but it is not necessarily
-        parametrized by 3 variables (e.g. a general curve). So, in general, the jacobian and its inverse
-        are rectangular matrices. With ``to_force_trim`` activated, we assume that the object
+        By default Geomdl object always have 3 coordinates (X, Y, Z)
+        but it is not necessarily parametrized by 3 variables (e.g. a general curve).
+        So, in general, the jacobian and its inverse are rectangular matrices.
+        With ``to_force_trim`` activated, we assume that the object
         has ``ndim`` coordinates for ``ndim`` parameters.
         """
         instance = cls.__new__(cls)

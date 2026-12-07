@@ -10,6 +10,7 @@ QuadratureRule = Union[StandardGauss, WeightedQuadrature]
 
 
 class Template(ABC):
+    "Template class for bspline and NURBS operations."
 
     @staticmethod
     @abstractmethod

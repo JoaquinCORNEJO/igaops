@@ -35,6 +35,7 @@ class MultiFastDiagonalization:
 
     @property
     def preconditioner_type(self) -> Literal["spatial", "spacetime"]:
+        "Type of the preconditioner: space-only or space-time"
         return self._preconditioner_type
 
     def _set_slices(self, list_fd: Sequence[SingleFD]) -> List[slice]:

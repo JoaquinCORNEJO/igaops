@@ -41,8 +41,10 @@ class SchurSolver:
         Type of solver: dense (LU decomposition) or iterative (polynomial or randomized).
     """
 
-    # NOTE 1: The convergence of ALM depends on the accuracy of the linear solver: with a loose tolerance it may even diverge.
-    # NOTE 2: A GCRODR solver seems reasonable to reuse Ritz eigenvectors and save some time (for polinomial and randomized).
+    # NOTE 1: The convergence of ALM depends on the accuracy of the linear solver:
+    # with a loose tolerance it may even diverge.
+    # NOTE 2: A GCRODR solver seems reasonable to reuse Ritz eigenvectors
+    # and save some time (for polinomial and randomized).
     tight_solver = LinearSolver(
         tolerance=1e-8,
         maxiters=100,
@@ -136,8 +138,10 @@ class SchurSolver:
         )
 
     def matvec(self, x: np.ndarray):
+        "Local matrix-vector multiplication"
         return self._mu * x + np.asarray(self._apply_CAB @ x)
 
     def solve(self, x: np.ndarray):
+        "Local solver"
         output = self.tight_solver.solve(self.matvec, x, self._schur_precond)
         return output.solution

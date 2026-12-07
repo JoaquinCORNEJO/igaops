@@ -10,6 +10,8 @@ from .space_precond import SpaceFD
 
 
 class SpTmFDTemplate(Template, ABC):
+    "Template class for space-time fast diagonalization"
+
     def __init__(self, space_fd: SpaceFD):
         self._space_fd = space_fd
         self._sptm_free_nodes: List[List[int]] = []
@@ -17,6 +19,7 @@ class SpTmFDTemplate(Template, ABC):
 
     @property
     def space_fd(self):
+        "Local space fast diagonalization"
         return self._space_fd
 
     @property
@@ -33,14 +36,17 @@ class SpTmFDTemplate(Template, ABC):
 
     @property
     def tm_nnz(self):
+        "Nonzeros in time direction"
         return self.nonzeros_by_dir.get(ParametricDirection.TAU, 0)
 
     @property
     def sptm_free_nodes(self):
+        "Free nodes in space-time"
         return self._sptm_free_nodes
 
     @property
     def advection_time_corrector(self):
+        "Corrector of advection"
         return self._advection_time_corrector
 
     def _compute_matrices(self, time_quadrule: Any):
@@ -54,9 +60,9 @@ class SpTmFDTemplate(Template, ABC):
         indices = np.arange(1, nnz, dtype=int).tolist()
         self.nonzeros_by_dir[ParametricDirection.TAU] = nnz
         self.indices_by_dir[(0, ParametricDirection.TAU)] = indices
-        B = matrices[0].toarray()[np.ix_(indices, indices)]
-        A = matrices[1].toarray()[np.ix_(indices, indices)]
-        return A, B
+        stif = matrices[0].toarray()[np.ix_(indices, indices)]
+        mass = matrices[1].toarray()[np.ix_(indices, indices)]
+        return mass, stif
 
     def _propagate_nodes_in_time(self) -> List[List[int]]:
         indx_time = self.indices_by_dir[(0, ParametricDirection.TAU)]
@@ -84,15 +90,16 @@ class SpTmFDTemplate(Template, ABC):
 
     @abstractmethod
     def add_scalar_time_correctors(
-        self,
-        advection_corrector: Optional[List[float]] = None,
+        self, advection_corrector: Optional[List[float]] = None
     ):
         """
         Add scalar correctors that takes into account the geometry and material properties.
 
-        It is important to remember that the (vanilla) preconditioner does not consider any information
-        about geometry or material properties, then in order to improve the performance of the preconditioner,
-        we can add some scalar correctors to the Schur decomposition of the pencil (advection, mass) for the time direction.
+        It is important to remember that the (vanilla) preconditioner does not
+        consider any information about geometry or material properties, then in
+        order to improve the performance of the preconditioner, we can add some
+        scalar correctors to the Schur decomposition of the pencil (advection, mass)
+        for the time direction.
 
         Parameters
         ----------

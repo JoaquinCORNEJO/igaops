@@ -59,6 +59,10 @@ def combine_arrays(
 
 
 class KronProduct:
+    """
+    Class of static methods for kron products
+    """
+
     @staticmethod
     def kron_nonzero_indices(
         indices_list: Sequence[List[int]], nnz_list: Sequence[int]

@@ -10,6 +10,7 @@ class RandGeneralPreconditioner(Template):
 
     @property
     def pseudo_inverse(self):
+        "Matrix that intervenes in the low-rank approximation"
         if self._pseudo_inverse is None:
             U, V = self._U, self._V
             matrix = self.mu * np.diag(1.0 / self.Lambda) + (V.T @ U)

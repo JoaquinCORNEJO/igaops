@@ -14,6 +14,11 @@ logger = logging.getLogger("ISOFEM.FASTDIAG")
 
 
 class SpTimeFD(SpTmFDTemplate):
+    """
+    Class of space-time fast-diagonalization using block decomposition.
+    This is a legacy class. The CPU time is at least twice the arrow-like FD.
+    """
+
     def __init__(self, spacefd: SpaceFD):
         super().__init__(spacefd)
         self._schur_adv: np.ndarray = np.array([])
@@ -23,18 +28,22 @@ class SpTimeFD(SpTmFDTemplate):
 
     @property
     def schur_adv(self):
+        "Matrix S in qz decomposition"
         return self._schur_adv
 
     @property
     def schur_mass(self):
+        "Matrix T in qz decomposition"
         return self._schur_mass
 
     @property
     def schur_VSL(self):
+        "Matrix Q in qz decomposition"
         return self._schur_VSL
 
     @property
     def schur_VSR(self):
+        "Matrix Z in qz decomposition"
         return self._schur_VSR
 
     def compute_time_schurdecomposition(self, time_quadrule: Any):
@@ -50,8 +59,7 @@ class SpTimeFD(SpTmFDTemplate):
         self._sptm_free_nodes = self._propagate_nodes_in_time()
 
     def add_scalar_time_correctors(
-        self,
-        advection_corrector: Optional[List[float]] = None,
+        self, advection_corrector: Optional[List[float]] = None
     ):
 
         def is_verified(entry):

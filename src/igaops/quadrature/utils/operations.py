@@ -9,6 +9,10 @@ from igaops.common import Constants
 
 
 class Operations:
+    """
+    Class of static methods for Gauss and weighted quadrature.
+    """
+
     @staticmethod
     def increase_multiplicity_to_knotvector(
         repeat: int, degree: int, knotvector: np.ndarray

@@ -9,6 +9,7 @@ class RandSPDPreconditioner(Template):
 
     @property
     def pseudo_inverse(self):
+        "Matrix that intervenes in the low-rank approximation"
         if self._pseudo_inverse is None:
             mu = self.mu
             lam = self.Lambda[-1]

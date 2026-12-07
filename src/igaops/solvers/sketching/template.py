@@ -55,30 +55,37 @@ class Template(ABC):
 
     @property
     def is_built(self):
+        "True if preconditioner is already built"
         return self._built
 
     @property
     def is_dense(self):
+        "True if preconditioner uses denses matrices"
         return self._dense
 
     @property
     def auto_range_finder(self):
-        return False if self.rank > 0 else True
+        "True if preconditioner uses auto range finder"
+        return self.rank <= 0
 
     @property
     def should_build_dense(self):
+        "True if preconditioner should use dense matrices"
         return self.opshape[0] < self.small_threshold or self.rank >= self.opshape[0]
 
     @property
     def choosen_method(self):
+        "Method used: adaptive or full randomized"
         return "Adaptive randomized" if self.auto_range_finder else "Full randomized"
 
     @property
     def Lambda(self):
+        "Eigenvalues of SPD and SVD decompositions"
         return self._LAMBDA
 
     @property
     def low_rank_ratio(self) -> float:
+        "Quotient between min and max eigenvalues"
         if self.low_rank_size == 0:
             return 1.0
         valmax = self.Lambda[0]
@@ -87,16 +94,19 @@ class Template(ABC):
 
     @property
     def low_rank_size(self) -> int:
+        "Low rank size"
         return len(self.Lambda)
 
     @property
     def low_rank_tolerance(self) -> float:
+        "Low rank tolerance"
         if self._low_rank_tolerance is None:
             raise RuntimeError("Value not defined")
         return self._low_rank_tolerance
 
     @property
     def power_iters(self) -> int:
+        "Number of power iterations"
         if self._power_iters is None:
             raise RuntimeError("Value not defined")
         return self._power_iters
