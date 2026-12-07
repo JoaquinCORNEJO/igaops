@@ -16,6 +16,13 @@ logger = logging.getLogger(__name__)
 
 
 class ProjectionMixin(SingleSpline):
+    """
+    Class for evaluations using a spline:
+    - interpolation of a field and its jacobian over a geometry
+    - integrate a (scalar or vector) field over the domain
+    - evalute a closest point projection
+    """
+
     def interpolate_field(
         self,
         u_at_ctrlpts: np.ndarray,
@@ -147,7 +154,8 @@ class ProjectionMixin(SingleSpline):
         warping: Optional[np.ndarray] = None,
     ) -> Tuple[np.ndarray, np.ndarray]:
         """
-        Find the parametric coordinates corresponding to a target physical point on a specified boundary.
+        Find the parametric coordinates corresponding to a target physical
+        point on a specified boundary.
 
         Parameters
         ----------
@@ -243,12 +251,14 @@ class _ClosestPointProjector:
 
     @property
     def projector_vars(self):
+        "Projector variables: control points, warping and tangent matrix."
         if self._projector_vars is None:
             raise RuntimeError("Projector variable is undefined.")
         return self._projector_vars
 
     @property
     def should_compute_hessian(self):
+        "Evaluates if algorithm should use or not the Hessian"
         condition_1 = self.method == "newton"
         condition_2 = np.min(self.patch.degree) > 1
         return condition_1 and condition_2

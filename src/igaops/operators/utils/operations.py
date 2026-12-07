@@ -7,6 +7,10 @@ from .matrix_free import MatrixFree
 
 
 class Operations:
+    """
+    Class of static operations for assembling matrices
+    """
+
     @staticmethod
     def process_layers(
         matrix_list: Sequence[Sequence[sp.csr_array]],
@@ -19,7 +23,8 @@ class Operations:
         Parameters
         ----------
         matrix_list : List[List[csr_array]]
-            A list of lists of sparse matrices, where each inner list corresponds to a layer of the sum-factorization algorithm.
+            A list of lists of sparse matrices, where each inner list corresponds
+            to a layer of the sum-factorization algorithm.
         tensor : ndarray
             The input tensor to be processed through the layers.
         is_transpose : bool
@@ -28,8 +33,9 @@ class Operations:
         Returns
         -------
         Tuple[List[ndarray], List[ndarray]]
-            A tuple containing two lists: the first list contains the non-zero data values from the final layer,
-            and the second list contains the corresponding row indices for those non-zero values.
+            A tuple containing two lists: the first list contains the non-zero data
+            values from the final layer, and the second list contains the corresponding
+            row indices for those non-zero values.
         """
         stack: Sequence[Tuple[int, np.ndarray]] = []
         data_list: Sequence[np.ndarray] = []

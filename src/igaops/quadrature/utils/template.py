@@ -9,6 +9,10 @@ from .operations import Operations
 
 
 class Template(ABC):
+    """
+    Template class for Gauss and weighted quadrature.
+    """
+
     def __init__(self, degree: int, knotvector: np.ndarray):
         # Public variables that need to be checked
         self._degree = int(degree)
@@ -132,6 +136,9 @@ class Template(ABC):
     def create_minimal(
         cls, degree: int, knotvector: np.ndarray, knots: np.ndarray, nders: int = 1
     ):
+        """
+        Creates a minimal instance (it does not contain the weights)
+        """
         instance = cls.__new__(cls)
         Template.__init__(
             instance,

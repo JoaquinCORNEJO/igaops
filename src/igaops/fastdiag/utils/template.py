@@ -13,22 +13,27 @@ class Template(ABC):
     @property
     @abstractmethod
     def nonzeros_by_dir(self) -> Dict[ParametricDirection, int]:
+        "Nonzeros in all directions (space and time)"
         raise NotImplementedError("To implement in children")
 
     @property
     @abstractmethod
     def indices_by_dir(self) -> Dict[Tuple[int, ParametricDirection], List[int]]:
+        "Indices in all directions (space and time)"
         raise NotImplementedError("To implement in children")
 
     @property
     @abstractmethod
     def nbDoFsPerNode(self) -> int:
+        "Number of degree of freedom per node"
         raise NotImplementedError("To implement in children")
 
     @staticmethod
-    def rewrite_quadrature(
-        quadrule_list: Sequence[Any],
-    ) -> List[StandardGauss]:
+    def rewrite_quadrature(quadrule_list: Sequence[Any]) -> List[StandardGauss]:
+        """
+        Rewrite a list of quadrature rules to Gauss-like rule.
+        """
+
         def verify(q: Any) -> StandardGauss:
             if isinstance(q, StandardGauss) and q.quadrature_type == "legendre":
                 return q

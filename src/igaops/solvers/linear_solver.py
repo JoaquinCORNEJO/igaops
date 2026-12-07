@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 
 @dataclass
-class OutputArgs:
+class _OutputArgs:
     solution: np.ndarray
     residual: np.ndarray
     success: bool = False
@@ -42,9 +42,11 @@ class LinearSolver:
     maxiters : int
         The maximum number of iterations for the iterative solver.
     cleandod : List[int], optional
-        A list of indices to be masked (set to zero) in the residual vector during the iterative process. Default is ``None``.
+        A list of indices to be masked (set to zero) in the residual
+        vector during the iterative process. Default is ``None``.
     linear_type : str, optional
-        The type of iterative solver to use. Must be one of ``cg``, ``block_cg``, ``bicgstab``, ``gcrodr``, or ``gmres``. Default is ``gmres``.
+        The type of iterative solver to use. Must be one of
+        ``cg``, ``block_cg``, ``bicgstab``, ``gcrodr``, or ``gmres``. Default is ``gmres``.
     verbose : bool, optional
         If True, prints convergence information and execution time. Default is ``True``.
     """
@@ -65,7 +67,7 @@ class LinearSolver:
             linear_type, ["cg", "bicgstab", "gcrodr", "gmres", "block_cg"]
         )
         self._convergence_manager: Optional[ConvergenceManager] = None
-        self._last_simulation: Optional[OutputArgs] = None
+        self._last_simulation: Optional[_OutputArgs] = None
         self._verbose = verbose
 
         # For gcrodr we use a wrapper
@@ -73,16 +75,19 @@ class LinearSolver:
 
     @property
     def config(self):
+        "Configuration"
         return self._config
 
     def set_cleandod(self, cleandod: Optional[List[int]]):
         """
-        Set the indices to be masked (set to zero) in the residual vector during the iterative process.
+        Set the indices to be masked (set to zero) in the residual vector
+        during the iterative process.
 
         Parameters
         ----------
         cleandod : List[int], optional
-            A list of indices to be masked. If None, no indices will be masked. Default is None.
+            A list of indices to be masked. If None, no indices will be masked.
+            Default is None.
         """
         if cleandod is not None and not isinstance(cleandod, list):
             raise TypeError("Cleandod should be list")
@@ -90,22 +95,26 @@ class LinearSolver:
 
     @property
     def linear_type(self):
+        "Linear type"
         return self._linear_type
 
     @property
     def verbose(self):
+        "Verbose"
         return self._verbose
 
     @property
-    def last_simulation(self) -> OutputArgs:
+    def last_simulation(self) -> _OutputArgs:
+        "Last simulation"
         if self._last_simulation is None:
-            return OutputArgs(
+            return _OutputArgs(
                 solution=np.array([]), residual=np.array([]), success=False
             )
         return self._last_simulation
 
     @property
     def convergence_manager(self) -> ConvergenceManager:
+        "Convergence manager"
         if self._convergence_manager is None:
             cm = ConvergenceManager(
                 refe_relative=self.config.tolerance,
@@ -134,9 +143,11 @@ class LinearSolver:
         Parameters
         ----------
         tolerance : float, optional
-            The new convergence tolerance for the iterative solver. If None, the existing value is retained.
+            The new convergence tolerance for the iterative solver.
+            If None, the existing value is retained.
         maxiters : int, optional
-            The new maximum number of iterations for the iterative solver. If None, the existing value is retained.
+            The new maximum number of iterations for the iterative solver.
+            If None, the existing value is retained.
         """
         kwargs = self.config.__dict__.copy()
         if tolerance is not None:
@@ -153,7 +164,7 @@ class LinearSolver:
         Pfun: Optional[Callable] = None,
         x0: Optional[np.ndarray] = None,
         **mv_args,
-    ) -> OutputArgs:
+    ) -> _OutputArgs:
         """
         Solve the linear system Ax = b using the specified iterative method.
 
@@ -164,7 +175,8 @@ class LinearSolver:
         b : array_like
             The right-hand side vector.
         Pfun : callable, optional
-            A function that computes the preconditioner matrix-vector product P*x. Default is the identity function.
+            A function that computes the preconditioner matrix-vector product P*x.
+            Default is the identity function.
         x0 : array_like, optional
             A good guess to initialize algorithm.
         mv_args : dict, optional
@@ -182,9 +194,12 @@ class LinearSolver:
         Notes
         -----
         GCRODR solver has the following extra arguments:
-        - krylov_size: Maximum Krylov subspace dimension per cycle. Defaults to 40.
-        - recycled_size: Number of approximate eigenvectors recycled across cycles / calls. Defaults to 20.
-        - max_cycles: Fixed number of cycles (to avoid a forever while loop). Defaults to 10.
+        - krylov_size:
+            Maximum Krylov subspace dimension per cycle. Defaults to 40.
+        - recycled_size:
+            Number of approximate eigenvectors recycled across cycles / calls. Defaults to 20.
+        - max_cycles:
+            Fixed number of cycles (to avoid a forever while loop). Defaults to 10.
         """
 
         def identity(x: np.ndarray):
@@ -262,7 +277,7 @@ class LinearSolver:
         b: np.ndarray,
         Pfun: Callable,
         **kwargs,
-    ) -> OutputArgs:
+    ) -> _OutputArgs:
         """
         Conjugate Gradient (CG) solver for solving the linear system Ax = b.
         """
@@ -270,7 +285,7 @@ class LinearSolver:
         x = np.zeros_like(b)
         r = b.copy()
 
-        output = OutputArgs(solution=x, residual=np.array([1.0]), success=True)
+        output = _OutputArgs(solution=x, residual=np.array([1.0]), success=True)
 
         norm_0 = float(norm(r))
         self.convergence_manager.update(curr_absolute=norm_0)
@@ -324,7 +339,7 @@ class LinearSolver:
         b: np.ndarray,
         Pfun: Callable,
         **kwargs,
-    ) -> OutputArgs:
+    ) -> _OutputArgs:
         """
         BiConjugate Gradient Stabilized (BiCGSTAB) method for solving linear systems.
 
@@ -337,7 +352,7 @@ class LinearSolver:
         x = np.zeros_like(b)
         r = b.copy()
 
-        output = OutputArgs(solution=x, residual=np.array([1.0]), success=True)
+        output = _OutputArgs(solution=x, residual=np.array([1.0]), success=True)
 
         norm_0 = float(norm(r))
         self.convergence_manager.update(curr_absolute=norm_0)
@@ -411,13 +426,14 @@ class LinearSolver:
         b: np.ndarray,
         Pfun: Callable,
         **kwargs,
-    ) -> OutputArgs:
+    ) -> _OutputArgs:
         """
         Generalized Conjugate Residual with Deflated Restarting.
         """
-        logger.warning(
-            "GCRODR is experimental-only. Parametric study should be carried out to tune solver recycling."
-        )
+        logger.warning("""
+            GCRODR is experimental-only.
+            Parametric study should be carried out to tune solver recycling.
+            """)
         if self._gcrodr_solver is None:
             krylov_size = kwargs.get("krylov_size", 40)
             recycled_size = kwargs.get("recycled_size", 20)
@@ -431,7 +447,7 @@ class LinearSolver:
                 max_cycles=max_cycles,
             )
         output = self._gcrodr_solver.solve(Afun, b, Pfun)
-        return OutputArgs(
+        return _OutputArgs(
             solution=output.solution, residual=output.residual, success=output.success
         )
 
@@ -441,7 +457,7 @@ class LinearSolver:
         b: np.ndarray,
         Pfun: Callable,
         **kwargs,
-    ) -> OutputArgs:
+    ) -> _OutputArgs:
         """
         Generalized Minimal Residual Method (GMRES) for solving a linear system of equations.
 
@@ -454,7 +470,7 @@ class LinearSolver:
         x = np.zeros_like(b)
         r = b.copy()
 
-        output = OutputArgs(solution=x, residual=np.array([1.0]), success=True)
+        output = _OutputArgs(solution=x, residual=np.array([1.0]), success=True)
 
         norm_0 = float(norm(r))
         self.convergence_manager.update(curr_absolute=norm_0)
@@ -530,8 +546,11 @@ class LinearSolver:
         b: np.ndarray,
         Pfun: Callable,
         **kwargs,
-    ) -> OutputArgs:
-        "Block Conjugate Gradient (Block CG) method for solving linear systems with multiple right-hand sides."
+    ) -> _OutputArgs:
+        """
+        Block Conjugate Gradient (Block CG) method for solving linear systems
+        with multiple right-hand sides.
+        """
         if b.ndim != 2:
             raise ValueError("Expected 2D array.")
 
@@ -539,7 +558,7 @@ class LinearSolver:
         x = np.zeros_like(b)
         r = b.copy()
 
-        output = OutputArgs(solution=x, residual=np.array([1.0]), success=True)
+        output = _OutputArgs(solution=x, residual=np.array([1.0]), success=True)
 
         norm_0 = float(norm(r))
         self.convergence_manager.update(curr_absolute=norm_0)
@@ -627,7 +646,7 @@ class LinearSolver:
         x = spsolve(A, b)
         if verbose:
             logger.info(f"Direct solver took {time() - start:.2e} seconds.")
-        return OutputArgs(solution=np.asarray(x), residual=np.array([]), success=True)
+        return _OutputArgs(solution=np.asarray(x), residual=np.array([]), success=True)
 
     def __repr__(self) -> str:
         message = f""""

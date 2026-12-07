@@ -2,12 +2,12 @@ from typing import List, Sequence, Optional, Union, Literal
 
 import numpy as np
 
+from igaops.quadrature import StandardGauss, WeightedQuadrature
+from igaops.common import validate_entry
+
 from .utils.space_precond import SpaceFD
 from .utils.time_arrow import SpTimeFD as FDarrowhead
 from .utils.time_legacy import SpTimeFD as FDlegacy
-
-from igaops.quadrature import StandardGauss, WeightedQuadrature
-from igaops.common import validate_entry
 
 QuadratureRule = Union[StandardGauss, WeightedQuadrature]
 
@@ -26,16 +26,19 @@ class SingleFastDiagonalization:
 
     @property
     def preconditioner_type(self) -> Literal["spatial", "spacetime"]:
+        "Type of the preconditioner: space-only or space-time"
         return self._preconditioner_type
 
     @property
     def space_preconditioner(self):
+        "Local space preconditioner"
         if self._space_fd is None:
             raise RuntimeError("Space preconditioner not defined.")
         return self._space_fd
 
     @property
     def sptm_preconditioner(self):
+        "Local space-time preconditioner"
         if self.preconditioner_type == "spatial" or self._sptime_fd is None:
             raise RuntimeError("Space-time preconditioner not defined.")
         return self._sptime_fd
@@ -54,7 +57,8 @@ class SingleFastDiagonalization:
         space_quadrule_list : List[QuadratureRule]
             List of quadrature rules for each spatial direction.
         space_table_dirichlet : ndarray
-            A boolean array indicating the Dirichlet boundary conditions for each DoFs per node and direction.
+            A boolean array indicating the Dirichlet boundary conditions
+            for each DoFs per node and direction.
         """
         precond = SpaceFD()
         precond.compute_space_eigendecomposition(
@@ -91,19 +95,23 @@ class SingleFastDiagonalization:
         """
         Update the spatial eigenvalues of the pencils (stiffness, mass) for each direction.
 
-        Let say that the matrix is a linear combination of the mass and stiffness matrices (in the physical space):
+        Let say that the matrix is a linear combination of the mass and stiffness matrices
+        (in the physical space):
             A = scalar_coefs[0] * M + scalar_coefs[1] * K.
 
-        Then the preconditioner is built following the same linear combination but with the eigenvalues:
+        Then the preconditioner is built following the same linear combination
+        but with the eigenvalues:
             P = scalar_coefs[0] * I + scalar_coefs[1] * Lambda.
 
-        Here Lambda is the combination of the eigenvalues of the pencils (stiffness, mass) for each direction in space.
+        Here Lambda is the combination of the eigenvalues of the pencils
+        (stiffness, mass) for each direction in space.
 
         Parameters
         ----------
         scalar_coefs : Sequence[float]
-            Coefficients for the linear combination of mass and stiffness in the physical space.
-            The first entry corresponds to the mass and the second entry corresponds to the stiffness.
+            Coefficients for the linear combination of mass and stiffness
+            in the physical space. The first entry corresponds to the mass
+            and the second entry corresponds to the stiffness.
         """
         self.space_preconditioner.update_space_eigenvalues(scalar_coefs)
 
@@ -116,10 +124,12 @@ class SingleFastDiagonalization:
         """
         Add scalar correctors that takes into account the geometry and material properties.
 
-        It is important to remember that the (vanilla) preconditioner does not consider any information
-        about geometry or material properties, then in order to improve the performance of the preconditioner,
-        we can add some scalar correctors to the eigenvalues of the pencils (stiffness, mass) for each direction in space
-        and to the Schur decomposition of the pencil (advection, mass) for the time direction.
+        It is important to remember that the (vanilla) preconditioner does not
+        consider any information about geometry or material properties, then in
+        order to improve the performance of the preconditioner, we can add some
+        scalar correctors to the eigenvalues of the pencils (stiffness, mass)
+        for each direction in space and to the Schur decomposition of the pencil
+        (advection, mass) for the time direction.
 
         Parameters
         ----------
@@ -127,7 +137,8 @@ class SingleFastDiagonalization:
             List of scalar correctors for the mass matrix.
         stiffness_corrector : List[ndarray]
             List of scalar correctors for the stiffness matrix.
-            Each entry should be an array of shape (nbdirs,) corresponding to the number of spatial directions.
+            Each entry should be an array of shape (nbdirs,)
+            corresponding to the number of spatial directions.
         advection_corrector : List[float]
             List of scalar correctors for the advection matrix.
 

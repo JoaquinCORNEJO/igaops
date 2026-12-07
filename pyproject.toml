@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "igaops"
-version = "0.1.0"
+version = "0.1.2"
 description = "Matrix-free weighted quadrature operators for isogeometric analysis"
 authors = [{ name = "Joaquin Cornejo Fuentes", email = "joaquin.cofu@gmail.com" }]
 readme = "README.md"

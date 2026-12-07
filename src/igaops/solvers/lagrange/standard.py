@@ -24,10 +24,11 @@ class StandardLagrange(Template):
 
     @property
     def kernel(self):
+        "Kernel (nullspace) of constraint matrix"
         if self._kernel is None:
             n = self.constraint_matrix.shape[1]
             constraint_matrix = self.constraint_matrix @ np.eye(n)
-            self._kernel = Helpers.compute_kernel(np.asarray(constraint_matrix))
+            self._kernel = _Helpers.compute_kernel(np.asarray(constraint_matrix))
         return self._kernel
 
     def _solve_local_system(
@@ -74,7 +75,7 @@ class StandardLagrange(Template):
         solution = current_sol.copy()
 
         res_lam = self._compute_dual_residual(solution)
-        delta_up = Helpers.least_square(
+        delta_up = _Helpers.least_square(
             self.constraint_matrix, res_lam, is_transpose=False
         )
 
@@ -86,7 +87,7 @@ class StandardLagrange(Template):
         delta_u = delta_up + delta_ug
 
         Tdug = apply_T(delta_ug)
-        delta_mult = Helpers.least_square(
+        delta_mult = _Helpers.least_square(
             self.constraint_matrix, rhs - Tdug, is_transpose=True
         )
 
@@ -109,8 +110,7 @@ class StandardLagrange(Template):
         return updated_res
 
 
-class Helpers:
-
+class _Helpers:
     @staticmethod
     def compute_kernel(C: Union[np.ndarray, sp.csr_array]):
         """
@@ -137,7 +137,7 @@ class Helpers:
         logger.info(
             f"Null space of constraint matrix computed in {time() - start:.2e} seconds"
         )
-        return Helpers.maybe_convert_sparse(ker)
+        return _Helpers.maybe_convert_sparse(ker)
 
     @staticmethod
     def maybe_convert_sparse(

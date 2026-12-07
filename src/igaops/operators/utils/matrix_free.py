@@ -5,6 +5,9 @@ import numpy as np
 
 
 class MatrixFree:
+    """
+    Matrix-free class for matrix-vector products using sum-factorization.
+    """
 
     @staticmethod
     def reshape_array_to_tensor(
@@ -13,7 +16,8 @@ class MatrixFree:
         is_transpose: bool = False,
     ) -> np.ndarray:
         """
-        Reshape the input array into a tensor with dimensions corresponding to the number of matrices in the matrix_list.
+        Reshape the input array into a tensor with dimensions corresponding
+        to the number of matrices in the matrix_list.
 
         Parameters
         ----------
@@ -22,12 +26,14 @@ class MatrixFree:
         array_in : ndarray
             The input array to be reshaped into a tensor.
         is_transpose : bool
-            If true, the dimensions of the tensor are determined based on the transpose of the matrices.
+            If true, the dimensions of the tensor are determined
+            based on the transpose of the matrices.
 
         Returns
         -------
         ndarray
-            The reshaped tensor with dimensions corresponding to the number of matrices in the matrix_list.
+            The reshaped tensor with dimensions corresponding to
+            the number of matrices in the matrix_list.
         """
         # We reverse the order to match Mn x ... x M1
         original_shape = [

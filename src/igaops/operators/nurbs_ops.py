@@ -78,6 +78,8 @@ class _Helpers:
 
 
 class NurbsOperations(Template):
+    "NURBS operations class"
+
     @staticmethod
     def eval_hessian(
         basis_list: Sequence[List[sp.csr_array]],

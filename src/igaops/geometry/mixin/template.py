@@ -78,6 +78,7 @@ class SingleSpline:
 
     @property
     def boundary_manager(self):
+        "Local boundary manager"
         if self._boundary_manager is None:
             self._boundary_manager = BoundaryManager(self.nbctrlpts)
         return self._boundary_manager
@@ -215,7 +216,8 @@ class EvaluatedSpline(SingleSpline):
     @property
     def characteristic_length(self) -> float:
         """
-        Return a characteristic length of the patch, defined as the maximum distance in the box corners.
+        Return a characteristic length of the patch, defined as
+        the maximum distance in the box corners.
         """
         corners = self.box_corners
         max_distance = 0.0

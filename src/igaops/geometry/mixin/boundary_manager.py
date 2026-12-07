@@ -26,6 +26,10 @@ def create_connectivity_table(nnz_by_direction: Any) -> np.ndarray:
 
 
 class BoundaryManager:
+    """
+    Boundary manager class
+    It allows to select the local indices of a patch for a given localization.
+    """
 
     def __init__(self, nbctrlpts: np.ndarray):
         self.nbctrlpts = nbctrlpts
@@ -37,7 +41,11 @@ class BoundaryManager:
     def __repr__(self) -> str:
         ndim = len(self.nbctrlpts)
         total = sum(len(v) for v in self.boundary_dofs.values())
-        return f"BoundaryManager(ndim={ndim}, nbctrlpts={self.nbctrlpts}, total_boundary_dofs={total})"
+        return f"""
+        BoundaryManager(ndim={ndim},
+        nbctrlpts={self.nbctrlpts},
+        total_boundary_dofs={total})
+        """
 
     @staticmethod
     def _set_boundary_nodes(
@@ -56,9 +64,15 @@ class BoundaryManager:
         return boundary_dofs
 
     def select(
-        self,
-        localization: Tuple[ParametricDirection, BoundarySide],
+        self, localization: Tuple[ParametricDirection, BoundarySide]
     ) -> List[int]:
+        """
+        Select the local indices of a patch for a given localization.
+
+        Parameters
+        ----------
+        localization : Tuple[ParametricDirection, BoundarySide]
+        """
         loc_dir, loc_face = localization
 
         if not isinstance(loc_dir, ParametricDirection):

@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 @dataclass
-class GcrodrArgs(SolverArgs):
+class _GcrodrArgs(SolverArgs):
     krylov_size: int
     recycled_size: int
     max_cycles: int
@@ -36,7 +36,7 @@ class GcrodrArgs(SolverArgs):
 
 
 @dataclass
-class OutputArgs:
+class _OutputArgs:
     solution: np.ndarray
     residual: np.ndarray
     success: bool = False
@@ -84,7 +84,7 @@ class GCRODR:
     ):
         self._verbose = verbose
         self._U_persist: Dict[str, np.ndarray] = {}
-        self._config = GcrodrArgs(
+        self._config = _GcrodrArgs(
             tolerance=tolerance,
             maxiters=maxiters,
             krylov_size=krylov_size,
@@ -92,13 +92,17 @@ class GCRODR:
             max_cycles=max_cycles,
         )
         self._convergence_manager: Optional[ConvergenceManager] = None
+        self.A: Callable = np.zeros_like
+        self.M: Callable = np.zeros_like
 
     @property
     def verbose(self):
+        "Verbose"
         return self._verbose
 
     @property
     def convergence_manager(self) -> ConvergenceManager:
+        "Convergence manager"
         if self._convergence_manager is None:
             cm = ConvergenceManager(
                 refe_relative=self.config.tolerance,
@@ -111,6 +115,7 @@ class GCRODR:
 
     @property
     def config(self):
+        "Configuration"
         return self._config
 
     def update(
@@ -133,7 +138,7 @@ class GCRODR:
             kwargs["tolerance"] = float(np.abs(tolerance))
         if maxiters is not None and np.isscalar(maxiters):
             kwargs["maxiters"] = int(np.abs(maxiters))
-        self._config = GcrodrArgs(**kwargs)
+        self._config = _GcrodrArgs(**kwargs)
         self._convergence_manager = None
 
     def reset(self, reuse_name: str = "default"):
@@ -191,7 +196,7 @@ class GCRODR:
         b: np.ndarray,
         Pfun: Optional[Callable] = None,
         reuse_name: str = "default",
-    ) -> OutputArgs:
+    ) -> _OutputArgs:
         """
         Solve  A x = b.
 
@@ -242,7 +247,7 @@ class GCRODR:
         norm_0 = float(norm(r))
         resvec = [norm_0]
 
-        output = OutputArgs(
+        output = _OutputArgs(
             solution=np.real(x), residual=self._abs_to_rel(resvec), success=True
         )
 
